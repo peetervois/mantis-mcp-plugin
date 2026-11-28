@@ -1,0 +1,4 @@
+interface:
+  display_name: "Resume assigned MantisBT work"
+  short_description: "Find the next action from the assignment and its notes"
+  default_prompt: "Use $mantis-resume-assigned-work to pick up my next assignment and continue from its latest handover."
