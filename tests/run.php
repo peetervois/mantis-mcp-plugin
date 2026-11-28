@@ -23,7 +23,7 @@ function test_case($name, callable $test) {
 
 test_case('registers a native MantisBT plugin and REST hook', function() {
     $plugin = new MantisMcpPlugin('MantisMcp');
-    same('0.7.2', $plugin->version);
+    same('0.8.0', $plugin->version);
     same('2.26.4', $plugin->requires['MantisCore']);
     same('routes', $plugin->hooks()['EVENT_REST_API_ROUTES']);
     same(OFF, $plugin->config()['enable_write_tools']);
@@ -56,7 +56,7 @@ test_case('rejects missing and malformed initialize params', function() {
 
 test_case('lists valid read-only schemas and never changes validation after discovery', function() {
     $response = decoded(send_request(rpc('tools/list')));
-    same(12, count($response->result->tools));
+    same(13, count($response->result->tools));
     foreach ($response->result->tools as $tool) {
         same('object', $tool->inputSchema->type);
         check($tool->inputSchema->properties instanceof stdClass);
@@ -265,8 +265,8 @@ test_case('checks project access before returning project-specific enum options'
 test_case('adds only explicitly enabled write tools with mutation annotations', function() {
     $GLOBALS['test_mantis']['writes'] = true;
     $tools = decoded(send_request(rpc('tools/list')))->result->tools;
-    same(23, count($tools));
-    foreach (array_slice($tools, 12) as $tool) {
+    same(24, count($tools));
+    foreach (array_slice($tools, count((new \MantisMcp\Tools())->definitions())) as $tool) {
         same(false, $tool->annotations->readOnlyHint);
         same(in_array($tool->name, array('mantis_upload_attachment_chunk', 'mantis_finish_attachment_upload',
             'mantis_cancel_attachment_upload'), true), $tool->annotations->idempotentHint);
@@ -339,6 +339,7 @@ require __DIR__ . '/smoke-checks.php';
 require __DIR__ . '/attachment-policy.php';
 require __DIR__ . '/upload-sessions.php';
 require __DIR__ . '/disclosure.php';
+require __DIR__ . '/skill-catalog.php';
 
 reset_upload_staging();
 echo "\n" . $passed . " passed; " . $failed . " failed.\n";

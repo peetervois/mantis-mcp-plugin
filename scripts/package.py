@@ -27,6 +27,25 @@ def build(root, output_dir, epoch=None):
         f"MantisMcp/{path.relative_to(source).as_posix()}": path
         for path in source.rglob("*") if path.is_file()
     }
+    skills = root / ".agents" / "skills"
+    if skills.is_symlink():
+        raise ValueError("Refusing to package a skills directory symlink.")
+    inside_skill = set()
+    for directory, folders, filenames in os.walk(skills):
+        base = Path(directory)
+        folders[:] = sorted(name for name in folders if not name.startswith(".") and name != "__pycache__")
+        if any((base / name).is_symlink() for name in folders):
+            raise ValueError("Refusing to package a skill directory symlink.")
+        if base == skills or (base.parent not in inside_skill and "SKILL.md" not in filenames):
+            continue
+        inside_skill.add(base)
+        for name in filenames:
+            if name.startswith(".") or name.endswith((".pyc", ".pyo")):
+                continue
+            path = base / name
+            if not path.is_file() or path.is_symlink():
+                raise ValueError("Refusing to package a non-regular skill file.")
+            entries[f"MantisMcp/skills/{path.relative_to(skills).as_posix()}"] = path
     entries["MantisMcp/LICENSE"] = root / "LICENSE"
     entries["MantisMcp/README.md"] = root / "README.md"
     entries.update({

@@ -12,7 +12,7 @@ final class Checks {
         'mantis_upload_attachment');
     const SESSION_WRITES = array('mantis_begin_attachment_upload', 'mantis_upload_attachment_chunk',
         'mantis_finish_attachment_upload', 'mantis_cancel_attachment_upload');
-    const OPTIONAL_READS = array('mantis_get_attachment_policy', 'mantis_get_attachment_upload');
+    const OPTIONAL_READS = array('ai_skills', 'mantis_get_attachment_policy', 'mantis_get_attachment_upload');
     private $request;
     private $report;
     private $skipped = 0;

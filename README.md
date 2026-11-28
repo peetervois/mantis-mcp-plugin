@@ -13,10 +13,17 @@ tables, server-wide API token, or production Composer installation is required.
 
 ## Agent skills
 
-The source checkout includes five client-side skills in `.agents/skills/`.
-Use them with an authenticated Mantis MCP connection. Codex discovers them
-when working in the repository. For another client that supports Agent Skills,
-import the complete folder for each skill you want to use.
+The authenticated `ai_skills` tool lists the guides installed on this server.
+Call it with `{}` for names and descriptions, with `{"skill":"mantis-download-attachments"}`
+for the guide and its file list, or add `"file":"scripts/assemble-attachment.py"`
+to read the original helper. Reading a helper returns its contents. Running it
+locally requires the user's approval for that skill.
+
+Source guides live in `.agents/skills/`. The release builder copies each skill
+and its supporting files into `MantisMcp/skills/`. The PHP server discovers
+new or updated guides on the next request. A new guide requires a directory
+whose name matches the `name` in its `SKILL.md` YAML frontmatter and a
+nonempty `description`. Only server administrators should deploy these files.
 
 | Skill | Typical request |
 | --- | --- |
@@ -36,7 +43,7 @@ This software is developed by AI with very little human code review at the momen
 
 ## Install
 
-1. Copy the `MantisMcp` directory into your MantisBT `plugins/` directory.
+1. Extract the release ZIP into your MantisBT `plugins/` directory. For a source install, also copy `.agents/skills/` to `plugins/MantisMcp/skills/`.
    The result must be `plugins/MantisMcp/MantisMcp.php`.
 2. Open **Manage → Manage Plugins** in MantisBT and install **Mantis MCP**.
 3. Use this MCP endpoint, replacing the example host and MantisBT root:
@@ -92,6 +99,7 @@ The default configuration exposes twelve read tools:
 |---|---|
 | `mantis_get_current_user` | Identify the API-token owner. |
 | `mantis_list_projects` | List accessible projects. |
+| `ai_skills` | List installed workflow guides or read a guide and its supporting files. |
 | `mantis_get_project` | Read project details, categories and versions. |
 | `mantis_get_issue_options` | Discover project-specific enum ids. |
 | `mantis_list_issues` | List/filter accessible issues, up to 100 per page. |
@@ -214,7 +222,7 @@ verify client payload preparation and a byte-for-byte upload/download contract.
 They do **not** replace an installation test against a real MantisBT database.
 Production deployment and end-to-end acceptance remain separate from the harness.
 
-The package is written to `dist/MantisMcp-0.7.2.zip`. GitHub Actions uploads the
+The package is written to `dist/MantisMcp-0.8.0.zip`. GitHub Actions uploads the
 matching `dist/install/` tree, so its downloaded artifact is directly installable
 and contains the `MantisMcp/` folder rather than another ZIP. Revision-based file
 timestamps replace the previous fixed timestamps; restart the PHP handler after

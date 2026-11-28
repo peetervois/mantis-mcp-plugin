@@ -2,6 +2,7 @@
 import importlib.util
 from pathlib import Path
 import re
+import shutil
 import tempfile
 import unittest
 from urllib.parse import urlsplit
@@ -72,6 +73,26 @@ class PackageTests(unittest.TestCase):
             with zipfile.ZipFile(output) as archive:
                 self.assertNotEqual(first, archive.getinfo("MantisMcp/core/Protocol.php").date_time)
             self.assertFalse((Path(directory) / "install/MantisMcp/obsolete.php").exists())
+
+    def test_new_skill_and_supporting_files_are_packaged_automatically(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "source"
+            shutil.copytree(ROOT / "MantisMcp", root / "MantisMcp")
+            for name in ("LICENSE", "README.md"):
+                shutil.copyfile(ROOT / name, root / name)
+            skill = root / ".agents/skills/new-guide"
+            (skill / "scripts").mkdir(parents=True)
+            (skill / "SKILL.md").write_text("---\nname: new-guide\ndescription: Example guide\n---\n")
+            (skill / "scripts/example.py").write_bytes(b"# example\n")
+            (skill / ".private").touch()
+            out = Path(directory) / "out"
+            with zipfile.ZipFile(PACKAGE.build(root, out, epoch=1795644000)) as archive:
+                self.assertEqual(archive.read("MantisMcp/skills/new-guide/SKILL.md"), (skill / "SKILL.md").read_bytes())
+                self.assertEqual(archive.read("MantisMcp/skills/new-guide/scripts/example.py"), b"# example\n")
+                self.assertNotIn("MantisMcp/skills/new-guide/.private", archive.namelist())
+            (skill / "scripts/link").symlink_to(root / "LICENSE")
+            with self.assertRaises(ValueError):
+                PACKAGE.build(root, out, epoch=1795644000)
 
     def test_refuses_a_symlink_for_installation_staging(self):
         with tempfile.TemporaryDirectory() as directory:

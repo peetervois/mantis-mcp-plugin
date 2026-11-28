@@ -5,6 +5,7 @@
  */
 
 require_once __DIR__ . '/core/Protocol.php';
+require_once __DIR__ . '/core/SkillCatalog.php';
 require_once __DIR__ . '/core/AttachmentDownload.php';
 require_once __DIR__ . '/core/ProjectContext.php';
 require_once __DIR__ . '/core/AttachmentUpload.php';

@@ -26,7 +26,7 @@ final class Tools {
                 array(), array()),
             self::tool('mantis_list_projects', 'List only projects accessible to the current account.',
                 array(), array()),
-            self::tool('mantis_get_project', 'Read project details, including categories and versions.',
+            self::tool('mantis_get_project', 'Read project details, status, description, categories and versions. Use ai_skills for wiki and repository lookups.',
                 array('project_id' => $id), array('project_id')),
             self::tool('mantis_get_issue_options',
                 'Get project-specific status, priority, severity, resolution and view-state enum ids.',
@@ -43,7 +43,7 @@ final class Tools {
             self::tool('mantis_get_issue', 'Read an accessible issue, including permitted notes.',
                 array('issue_id' => $id, 'select' => $select), array('issue_id')),
             self::tool('mantis_get_attachment_policy',
-                'Discover upload filename-extension policy and size limits for an accessible issue and its project. '
+                'Use ai_skills for upload and resume instructions. Discover upload filename-extension policy and size limits for an accessible issue and its project. '
                 . 'Read before uploading any file type, including documents, archives, logs and images. '
                 . 'Native deny rules take precedence. Empty allowed_files is distinct from an unavailable setting. '
                 . 'Request/PHP/native limits and upload permissions still apply; this is not a MIME allowlist.',
@@ -64,6 +64,14 @@ final class Tools {
             self::tool('mantis_get_relationships',
                 'List this issue\'s relationships whose other issue is accessible to the current account. Types are relative to this issue.',
                 array('issue_id' => $id), array('issue_id')),
+            self::tool('ai_skills',
+                'Find a MantisBT workflow guide for unfamiliar or multi-step tasks. Use for screenshots, file transfers, '
+                . 'project wiki or repository links, issue workflows and relationships. Omit all arguments to list '
+                . 'currently installed guides. Select the returned skill to read its instructions and supporting file names. '
+                . 'Use file to retrieve a listed file. Local script execution requires separate user approval.',
+                array('skill' => array('type' => 'string', 'minLength' => 1, 'description' => 'Skill ID from the catalog.'),
+                    'file' => array('type' => 'string', 'minLength' => 1, 'description' => 'Relative file name listed by the skill.')),
+                array()),
             self::tool('mantis_download_attachment',
                 'Download original attachment bytes in bounded base64 chunks through this connection. '
                 . 'Read content_base64 from structuredContent using code; do not print it into chat. '
@@ -72,7 +80,7 @@ final class Tools {
                 . 'Use attachment ids from mantis_get_issue. All permitted file types and total sizes are supported; '
                 . 'each response chunk is bounded, with an optional explicit total-file cap. '
                 . 'For issue analysis, download relevant screenshots and inspect the saved images with a vision-capable viewer. '
-                . 'Issue and private-note permissions apply.',
+                . 'Use ai_skills for the screenshot inspection and chunk assembly guide. Issue and private-note permissions apply.',
                 array('issue_id' => $id, 'attachment_id' => $id,
                     'offset' => array('type' => 'integer', 'minimum' => 0),
                     'length' => array('type' => 'integer', 'minimum' => 1,

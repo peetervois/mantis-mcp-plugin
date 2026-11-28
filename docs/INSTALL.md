@@ -7,9 +7,11 @@ Node.js, a separate MCP process, Composer on the server, or a proxy port.
 
 Copy the repository's `MantisMcp` directory into the MantisBT `plugins/` directory.
 The installed entry point is `plugins/MantisMcp/MantisMcp.php` relative to the
-MantisBT root.
+MantisBT root. For this source-copy method, also copy the contents of
+`.agents/skills/` to `plugins/MantisMcp/skills/`. The release ZIP includes the
+complete skills directory.
 
-Alternatively, extract `MantisMcp-0.7.2.zip` into `plugins/`. Build the package on
+Alternatively, extract `MantisMcp-0.8.0.zip` into `plugins/`. Build the package on
 a development machine using `python3 scripts/package.py`, or download it from
 the GitHub Actions artifacts for the branch being tested.
 
@@ -138,3 +140,11 @@ through the web server and any reverse proxy.
 
 The plugin's PHP classes now use the `MantisMcp` namespace. If custom PHP code
 imports these classes, update its imports when replacing the plugin directory.
+
+
+## Updating to 0.8.0
+
+The installation includes the server's workflow guides and their supporting
+files. Retain `MantisMcp/.htaccess` or equivalent web server access controls
+so that the authenticated MCP route is the public entry point. Keep any local
+additions to the skills directory when replacing a deployment.
