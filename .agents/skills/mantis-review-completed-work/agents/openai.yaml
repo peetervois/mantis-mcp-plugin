@@ -1,0 +1,4 @@
+interface:
+  display_name: "Review completed MantisBT work"
+  short_description: "Find observations in closed work that still need a decision"
+  default_prompt: "Use $mantis-review-completed-work to review the notes on completed work and ask me about any unresolved follow-ups."
