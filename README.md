@@ -13,7 +13,7 @@ tables, server-wide API token, or production Composer installation is required.
 
 ## Agent skills
 
-The source checkout includes four client-side skills in `.agents/skills/`.
+The source checkout includes five client-side skills in `.agents/skills/`.
 Use them with an authenticated Mantis MCP connection. Codex discovers them
 when working in the repository. For another client that supports Agent Skills,
 import the complete folder for each skill you want to use.
@@ -22,6 +22,7 @@ import the complete folder for each skill you want to use.
 | --- | --- |
 | `mantis-upload-attachments` | Upload an archive in chunks or attach the original file to a new or existing note. |
 | `mantis-download-attachments` | Inspect the screenshot on an issue or retrieve a verified file from a note. |
+| `mantis-find-project-resources` | Read a project's status and find the wiki pages or Git repositories listed for an issue's project. |
 | `mantis-manage-issues` | Find my assigned work, add a note or move an issue to a permitted status. |
 | `mantis-link-issues` | Set a parent or duplicate, change a relationship or remove a link. |
 

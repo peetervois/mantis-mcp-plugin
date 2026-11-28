@@ -1,0 +1,4 @@
+interface:
+  display_name: "Find MantisBT project resources"
+  short_description: "Read project status and find wiki and repository links"
+  default_prompt: "Use $mantis-find-project-resources to find the project status, wiki and source repository for this MantisBT issue."

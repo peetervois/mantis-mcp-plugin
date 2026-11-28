@@ -19,6 +19,9 @@ Pass this object to `mantis_list_issues`, replacing the example project ID. Foll
 (maximum 100 rows per page) until the requested scope is covered. For an assignee's work across
 *all* statuses, use `filter_id: "any"` and match `handler.id` to the intended account. Read the
 selected issue with `mantis_get_issue` for its description, visible notes and attachment IDs.
+When the work needs project documentation or source code, pass the issue's `project.id` to
+`mantis_get_project` and read `description`. The `mantis-find-project-resources` skill
+covers this lookup.
 Use `mantis_download_attachment` to inspect a relevant screenshot or document. The
 `mantis-download-attachments` skill covers assembly and inspection.
 
