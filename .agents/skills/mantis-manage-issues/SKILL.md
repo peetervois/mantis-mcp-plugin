@@ -5,6 +5,10 @@ description: Find assigned MantisBT work, create or update issues, add notes, an
 
 # Work with MantisBT issues
 
+Use `ai_skills` for a longer task. Select `mantis-write-standalone-issues` to hand work to
+someone new, `mantis-resume-assigned-work` to continue from the latest notes, or
+`mantis-review-completed-work` to look for observations that still need a decision.
+
 ## Find the right issues
 
 Use the connected Mantis MCP account. Resolve a named project with `mantis_list_projects` and

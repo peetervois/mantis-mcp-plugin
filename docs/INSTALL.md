@@ -11,7 +11,7 @@ MantisBT root. For this source-copy method, also copy the contents of
 `.agents/skills/` to `plugins/MantisMcp/skills/`. The release ZIP includes the
 complete skills directory.
 
-Alternatively, extract `MantisMcp-0.8.0.zip` into `plugins/`. Build the package on
+Alternatively, extract `MantisMcp-0.8.1.zip` into `plugins/`. Build the package on
 a development machine using `python3 scripts/package.py`, or download it from
 the GitHub Actions artifacts for the branch being tested.
 
@@ -148,3 +148,9 @@ The installation includes the server's workflow guides and their supporting
 files. Retain `MantisMcp/.htaccess` or equivalent web server access controls
 so that the authenticated MCP route is the public entry point. Keep any local
 additions to the skills directory when replacing a deployment.
+
+## Updating to 0.8.1
+
+The issue tools now point to guides for writing self-contained issues, resuming assignments
+and reviewing completed work for overlooked follow-ups. After installation, call `ai_skills`
+with `{}` to see the installed guides.

@@ -31,7 +31,8 @@ final class Tools {
             self::tool('mantis_get_issue_options',
                 'Get project-specific status, priority, severity, resolution and view-state enum ids.',
                 array('project_id' => $project), array()),
-            self::tool('mantis_list_issues', 'List accessible issues using MantisBT filters and pagination.',
+            self::tool('mantis_list_issues',
+                'List accessible issues using MantisBT filters and pagination. Use ai_skills to resume assigned work or review completed work.',
                 array(
                     'project_id' => $project,
                     'page' => array('type' => 'integer', 'minimum' => 1),
@@ -40,7 +41,8 @@ final class Tools {
                         'description' => 'An existing MantisBT saved filter id or standard filter name.'),
                     'select' => $select,
                 ), array()),
-            self::tool('mantis_get_issue', 'Read an accessible issue, including permitted notes.',
+            self::tool('mantis_get_issue',
+                'Read an accessible issue and its permitted notes. Use ai_skills to find observations in completed work that still need a decision.',
                 array('issue_id' => $id, 'select' => $select), array('issue_id')),
             self::tool('mantis_get_attachment_policy',
                 'Use ai_skills for upload and resume instructions. Discover upload filename-extension policy and size limits for an accessible issue and its project. '
@@ -65,9 +67,10 @@ final class Tools {
                 'List this issue\'s relationships whose other issue is accessible to the current account. Types are relative to this issue.',
                 array('issue_id' => $id), array('issue_id')),
             self::tool('ai_skills',
-                'Find a MantisBT workflow guide for unfamiliar or multi-step tasks. Use for screenshots, file transfers, '
-                . 'project wiki or repository links, issue workflows and relationships. Omit all arguments to list '
-                . 'currently installed guides. Select the returned skill to read its instructions and supporting file names. '
+                'Find guides for drafting issues, resuming assignments, reviewing completed work, status changes, '
+                . 'relationships, screenshots, file transfers and project wiki or repository links. '
+                . 'Omit all arguments to list currently installed guides. '
+                . 'Select a returned skill to read its instructions and supporting file names. '
                 . 'Use file to retrieve a listed file. Local script execution requires separate user approval.',
                 array('skill' => array('type' => 'string', 'minLength' => 1, 'description' => 'Skill ID from the catalog.'),
                     'file' => array('type' => 'string', 'minLength' => 1, 'description' => 'Relative file name listed by the skill.')),
@@ -108,7 +111,8 @@ final class Tools {
             unset($create['status_id'], $create['resolution_id']);
             $create['project_id'] = $id;
             $this->definitions[] = self::tool('mantis_create_issue',
-                'Create an issue as the current account. Discover project/category and enum ids first.',
+                'Create an issue as the current account. Discover project/category and enum ids first. '
+                . 'Use ai_skills to write a self-contained task or trace a follow-up to its source note.',
                 $create, array('project_id', 'category_id', 'summary', 'description'), true, false);
             $this->definitions[] = self::tool('mantis_update_issue',
                 'Change an accessible issue using the current account and normal MantisBT workflow rules. '
@@ -128,7 +132,8 @@ final class Tools {
                 array('issue_id', 'text'), true, false);
             $this->definitions[] = self::tool('mantis_set_relationship',
                 'Create or change a native relationship between two accessible issues. Discover types first. '
-                . 'An existing link between the pair is updated, so read existing relationships before replacing its type.',
+                . 'An existing link between the pair is updated, so read existing relationships before replacing its type. '
+                . 'Use ai_skills when linking a follow-up to the issue where it arose.',
                 array('issue_id' => $id, 'target_issue_id' => $id,
                     'type_id' => array('type' => 'integer', 'minimum' => 0)),
                 array('issue_id', 'target_issue_id', 'type_id'), true, true);

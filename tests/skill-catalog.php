@@ -94,3 +94,11 @@ test_case('skill discovery is a read-only authenticated tool', function() {
         same('', (string) $denied->getBody());
     }
 });
+
+test_case('issue tools point clients to the workflow guide catalog', function() {
+    $GLOBALS['test_mantis']['writes'] = true;
+    $tools = array_column(decoded(send_request(rpc('tools/list')))->result->tools, null, 'name');
+    foreach (array('mantis_list_issues', 'mantis_get_issue', 'mantis_create_issue', 'mantis_set_relationship') as $name) {
+        check(strpos($tools[$name]->description, 'ai_skills') !== false, $name . ' should point to ai_skills');
+    }
+});

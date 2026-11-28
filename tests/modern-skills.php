@@ -15,7 +15,7 @@ test_case('modern discovery advertises the Skills extension and coexists with le
     same('private', $result->cacheScope);
     check(isset($result->capabilities->extensions->{ModernProtocol::EXTENSION}, $result->capabilities->resources));
     check(!isset($result->capabilities->extensions->{ModernProtocol::EXTENSION}->directoryRead));
-    same('0.8.0', $result->_meta->{'io.modelcontextprotocol/serverInfo'}->version);
+    same('0.8.1', $result->_meta->{'io.modelcontextprotocol/serverInfo'}->version);
     check(in_array(ModernProtocol::VERSION, $result->supportedVersions, true));
     $legacy = decoded(send_request(rpc('tools/list')))->result;
     $modern = decoded(modern_request('tools/list'))->result;
