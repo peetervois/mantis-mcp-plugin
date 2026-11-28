@@ -1,0 +1,4 @@
+interface:
+  display_name: "Write a self-contained MantisBT issue"
+  short_description: "Turn a request into work someone else can pick up"
+  default_prompt: "Use $mantis-write-standalone-issues to draft a task that a colleague could take over without this conversation."

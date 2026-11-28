@@ -25,3 +25,12 @@ sufficient.
 4. Reread `mantis_get_relationships` to verify the result. For a directional link, check the
    complementary type from the peer as well. After an uncertain write, read the current
    relationship before resubmitting it.
+
+## Link a follow-up to the issue where it arose
+
+For work raised in a note, the new issue **originates from** the issue containing that note.
+Look up the type by its configured label if its API name is empty. Use the new issue as
+`issue_id`, the original issue as `target_issue_id`, and the discovered type as `type_id`.
+On readback, the original issue should show the complementary type (for example, **origin of**).
+Identify the exact note in the follow-up description within the permitted audience. If the
+site has no matching type, ask how to record the origin before substituting another type.
