@@ -58,7 +58,8 @@ require $mantis . '/core/exceptions/LegacyApiFaultException.php';
 require $mantis . '/core/file_api.php';
 require __DIR__ . '/upload-storage.php';
 require __DIR__ . '/management-fixture.php';
-require dirname(__DIR__) . '/MantisMcp/MantisMcp.php';
+$testPluginRoot = getenv('MANTISMCP_TEST_PLUGIN_ROOT') ?: dirname(__DIR__) . '/MantisMcp';
+require $testPluginRoot . '/MantisMcp.php';
 $GLOBALS['test_mantis_session_url'] = 'https://session-fixture.invalid/' . bin2hex(random_bytes(12)) . '/';
 
 function reset_state() {
@@ -366,6 +367,20 @@ function send_request($message, $token = 'alice-key', array $options = array()) 
     $request = $request->withBody(new \Slim\Http\Body($stream));
     $app->getContainer()['request'] = $request;
     return $app->run(true);
+}
+
+function modern_request($method, array $params = array(), array $headers = array(), $token = 'alice-key',
+    $version = '2026-07-28') {
+    $params += array('_meta' => (object) array('io.modelcontextprotocol/protocolVersion' => $version,
+        'io.modelcontextprotocol/clientCapabilities' => (object) array('extensions' => (object) array(
+            'io.modelcontextprotocol/skills' => new stdClass()))));
+    $headers += array('MCP-Protocol-Version' => $version, 'Mcp-Method' => $method,
+        'Accept' => 'application/json, text/event-stream');
+    if ($method === 'resources/read' || $method === 'tools/call') {
+        $value = $method === 'resources/read' ? $params['uri'] : $params['name'];
+        $headers += array('Mcp-Name' => $value);
+    }
+    return send_request(rpc($method, (object) $params), $token, array('headers' => $headers));
 }
 
 function rpc($method, $params = null, $id = 1) {

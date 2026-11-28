@@ -25,7 +25,7 @@ def build(root, output_dir, epoch=None):
     output_dir.mkdir(parents=True, exist_ok=True)
     entries = {
         f"MantisMcp/{path.relative_to(source).as_posix()}": path
-        for path in source.rglob("*") if path.is_file()
+        for path in source.rglob("*") if path.is_file() and path.relative_to(source).parts[0] != "skills"
     }
     skills = root / ".agents" / "skills"
     if skills.is_symlink():

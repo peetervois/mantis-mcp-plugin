@@ -43,9 +43,14 @@ final class SkillCatalog {
         return $data;
     }
 
-    private static function frontmatter($path, $name) {
+    private static function fingerprint($data) {
+        return array('size' => strlen($data), 'digest' => 'sha256:' . hash('sha256', $data));
+    }
+
+    private static function guide($path, $name) {
         $data = self::bytes($path);
-        if (!preg_match('/\A(?:\xEF\xBB\xBF)?---[ \t]*\r?\n(.*?)^---[ \t]*\r?$(?:\n|\z)/ms', $data, $match)) {
+        if (strpos($data, "\0") !== false || !preg_match('//u', $data)
+            || !preg_match('/\A(?:\xEF\xBB\xBF)?---[ \t]*\r?\n(.*?)^---[ \t]*\r?$(?:\n|\z)/ms', $data, $match)) {
             return null;
         }
         self::loadYaml();
@@ -55,13 +60,14 @@ final class SkillCatalog {
             return null;
         }
         if (!$fields instanceof \stdClass || !isset($fields->name, $fields->description)
-            || $fields->name !== $name || strlen($name) > 64
-            || !preg_match('/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/', $name)
+            || $fields->name !== $name || preg_match_all('/./us', $name) > 64
+            || !preg_match('/\A[\p{Ll}\p{Lo}\p{Lm}\p{N}]+(?:-[\p{Ll}\p{Lo}\p{Lm}\p{N}]+)*\z/u', $name)
             || !is_string($fields->description) || trim($fields->description) === ''
             || preg_match_all('/./us', $fields->description) > 1024 || json_encode($fields) === false) {
             return null;
         }
-        return $fields;
+        // Bind the manifest to the same bytes as the declared frontmatter, even during replacement.
+        return array('frontmatter' => $fields, 'guideFingerprint' => self::fingerprint($data));
     }
 
     /** Keys are paths relative to the installation's skill directory, never user input. */
@@ -76,7 +82,8 @@ final class SkillCatalog {
             static function($item) {
                 $name = $item->getFilename();
                 return $name[0] !== '.' && $name !== '__pycache__' && !$item->isLink()
-                    && preg_match('//u', $name) && ($item->isDir() || $item->isFile());
+                    && preg_match('//u', $name) && ($item->isDir() || ($item->isFile()
+                        && !in_array(strtolower($item->getExtension()), array('pyc', 'pyo'), true)));
             }
         );
         $files = array();
@@ -94,11 +101,11 @@ final class SkillCatalog {
         $packages = array();
         foreach ($guides as $id => $guide) {
             try {
-                $fields = self::frontmatter($guide, basename($id));
+                $metadata = self::guide($guide, basename($id));
             } catch (ToolFailure $error) {
                 continue;
             }
-            if ($fields === null) {
+            if ($metadata === null) {
                 continue;
             }
             $members = array();
@@ -109,12 +116,13 @@ final class SkillCatalog {
                     continue;
                 }
                 $length = @filesize($path);
-                if ($length === false || ($size += $length) > self::MAX_BYTES || count($members) >= self::MAX_FILES) {
+                if ($length === false || $size + $length > self::MAX_BYTES || count($members) >= self::MAX_FILES) {
                     continue 2;
                 }
+                $size += $length;
                 $members[substr($relative, strlen($prefix))] = $path;
             }
-            $packages[$id] = array('frontmatter' => $fields, 'files' => $members);
+            $packages[$id] = $metadata + array('files' => $members);
         }
         return $packages;
     }
@@ -130,7 +138,8 @@ final class SkillCatalog {
         $ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
         $data = self::bytes($path);
         $result = array('uri' => self::uri($id, $file));
-        if (strpos($data, "\0") === false && preg_match('//u', $data) === 1) {
+        $binary = isset($mime[$ext]) && (strpos($mime[$ext], 'image/') === 0 || $mime[$ext] === 'application/pdf');
+        if (!$binary && strpos($data, "\0") === false && preg_match('//u', $data) === 1) {
             $result['text'] = $data;
             $result['mimeType'] = $mime[$ext] ?? 'text/plain';
         } else {
@@ -139,6 +148,67 @@ final class SkillCatalog {
         }
         return $result;
     }
+
+    private static function manifest($id, $package) {
+        $resources = array();
+        $size = 0;
+        foreach ($package['files'] as $file => $path) {
+            $fingerprint = $file === 'SKILL.md' ? $package['guideFingerprint'] : self::fingerprint(self::bytes($path));
+            $size += $fingerprint['size'];
+            if ($size > self::MAX_BYTES) {
+                throw new ToolFailure('Skill file set changed during discovery.');
+            }
+            $resources[] = array('uri' => self::uri($id, $file)) + $fingerprint;
+        }
+        return array('uri' => self::uri($id, 'SKILL.md'), 'frontmatter' => $package['frontmatter'],
+            'resources' => $resources);
+    }
+
+    public function listSkills() {
+        $skills = array();
+        foreach ($this->packages() as $id => $package) {
+            $skills[] = self::manifest($id, $package);
+        }
+        return $skills;
+    }
+
+    public function getSkill($uri) {
+        foreach ($this->packages() as $id => $package) {
+            if (self::uri($id, 'SKILL.md') === $uri) {
+                return self::manifest($id, $package);
+            }
+        }
+        throw new ToolFailure('Skill or file unavailable.');
+    }
+
+    public function listResources() {
+        $resources = array();
+        foreach ($this->packages() as $id => $package) {
+            foreach ($package['files'] as $file => $path) {
+                $uri = self::uri($id, $file);
+                $entry = array('uri' => $uri, 'name' => (string) $file);
+                if ($file === 'SKILL.md') {
+                    $entry['name'] = $package['frontmatter']->name;
+                    $entry['description'] = $package['frontmatter']->description;
+                    $entry['mimeType'] = 'text/markdown';
+                }
+                $resources[$uri] = $entry;
+            }
+        }
+        return array_values($resources);
+    }
+
+    public function readResource($uri) {
+        foreach ($this->packages() as $id => $package) {
+            foreach ($package['files'] as $file => $path) {
+                if (self::uri($id, $file) === $uri) {
+                    return self::resource($id, $file, $path);
+                }
+            }
+        }
+        throw new ToolFailure('Skill or file unavailable.');
+    }
+
 
     public function tool(array $args) {
         $packages = $this->packages();

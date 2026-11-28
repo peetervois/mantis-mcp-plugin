@@ -210,10 +210,10 @@ final class Tools {
                 self::validateValue($arguments, $definition['inputSchema'], 'arguments');
                 if ($name === 'mantis_download_attachment' && isset($arguments->offset)
                     && $arguments->offset > 0 && !isset($arguments->expected_sha256)) {
-                    throw new ProtocolError('expected_sha256 is required for a resumed download.', -32602);
+                    throw new InvalidToolArguments('expected_sha256 is required for a resumed download.', -32602);
                 }
                 if ($name === 'mantis_begin_attachment_upload' && isset($arguments->note_id, $arguments->new_note)) {
-                    throw new ProtocolError('Choose an existing note_id or new_note, not both.', -32602);
+                    throw new InvalidToolArguments('Choose an existing note_id or new_note, not both.', -32602);
                 }
                 return;
             }
@@ -270,15 +270,15 @@ final class Tools {
                     $properties = (array) $schema['properties'];
                     foreach ($schema['required'] as $required) {
                         if (!property_exists($value, $required)) {
-                            throw new ProtocolError($path . '.' . $required . ' is required.', -32602);
+                            throw new InvalidToolArguments($path . '.' . $required . ' is required.', -32602);
                         }
                     }
                     if (count((array) $value) < $schema['minProperties']) {
-                        throw new ProtocolError($path . ' must not be empty.', -32602);
+                        throw new InvalidToolArguments($path . ' must not be empty.', -32602);
                     }
                     foreach ((array) $value as $key => $item) {
                         if (!array_key_exists($key, $properties)) {
-                            throw new ProtocolError($path . ' contains an unsupported field.', -32602);
+                            throw new InvalidToolArguments($path . ' contains an unsupported field.', -32602);
                         }
                         self::validateValue($item, $properties[$key], $path . '.' . $key);
                     }
@@ -304,7 +304,7 @@ final class Tools {
                 break;
         }
         if (!$valid) {
-            throw new ProtocolError($path . ' has an invalid value or type.', -32602);
+            throw new InvalidToolArguments($path . ' has an invalid value or type.', -32602);
         }
     }
 }

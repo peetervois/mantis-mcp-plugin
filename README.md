@@ -25,6 +25,20 @@ new or updated guides on the next request. A new guide requires a directory
 whose name matches the `name` in its `SKILL.md` YAML frontmatter and a
 nonempty `description`. Only server administrators should deploy these files.
 
+The same catalog is available through the [MCP Skills extension](https://skills.extensions.modelcontextprotocol.io/specification/beta/skills).
+A client using protocol `2026-07-28` discovers `io.modelcontextprotocol/skills`
+and `resources` with `server/discover`. `skills/list` returns complete manifests.
+`skills/get` reads the manifest for a known guide URI. `resources/read` reads
+one listed file, for example `skill://mantis-download-attachments/SKILL.md`.
+A client verifies each file's original size and SHA-256 digest before use.
+All catalog and file responses have private cache scope and zero freshness
+lifetime. Existing clients using the 2025 handshake can call `ai_skills`.
+
+Each published skill includes up to 512 regular files totaling up to 16 MiB,
+as specified by the extension. This limit applies only to installed guides.
+The scanner skips symlinks, hidden entries and Python bytecode. An invalid
+guide is omitted from the catalog. Optional directory enumeration is not advertised.
+
 | Skill | Typical request |
 | --- | --- |
 | `mantis-upload-attachments` | Upload an archive in chunks or attach the original file to a new or existing note. |

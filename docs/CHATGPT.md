@@ -24,3 +24,16 @@ Run `mantis_get_current_user` and check that the returned identity matches the
 MantisBT account that issued the token. Run `mantis_list_projects` and compare
 the result with the projects visible to that account. To verify access to
 specific issues, use the [read-only deployment checks](SMOKE.md).
+
+
+## Server-supplied workflow guides
+
+Discover `ai_skills` in the authenticated tool list. With empty arguments it
+returns the current guide IDs and descriptions. Use an ID from that response
+to fetch the guide and its file names. To retrieve a helper, supply the same
+ID and its listed relative file name. The server returns the file as data.
+
+To check guide selection, start a fresh conversation and ask the client to
+inspect a screenshot attached to an accessible issue note. Look for the
+guide read followed by the issue and attachment reads. Model selection
+depends on the client and the request.

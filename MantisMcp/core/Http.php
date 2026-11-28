@@ -118,13 +118,15 @@ final class Http {
         $message = json_decode($raw);
         if (json_last_error() !== JSON_ERROR_NONE) {
             return self::noStore($response->withJson(
-                Protocol::error(null, -32700, 'Parse error.'), 400));
+                ModernProtocol::matches($request, null) ? ModernProtocol::error(null, -32700, 'Parse error.')
+                    : Protocol::error(null, -32700, 'Parse error.'), 400));
         }
 
+        $modern = ModernProtocol::matches($request, $message);
         $version = $request->getHeaderLine('MCP-Protocol-Version');
         $initializing = $message instanceof \stdClass
             && isset($message->method) && $message->method === 'initialize';
-        if (!$initializing && $version !== ''
+        if (!$modern && !$initializing && $version !== ''
             && !in_array($version, Protocol::SUPPORTED_VERSIONS, true)) {
             return $this->failure($response, 400, 'Unsupported MCP-Protocol-Version.');
         }
@@ -134,13 +136,15 @@ final class Http {
             $cleanup = UploadSessions::collectExpired($this->uploadIdleSeconds);
             if ($cleanup['failed'] > 0) { error_log('MantisMcp: some expired upload files could not be removed.'); }
         } catch (\Throwable $error) { error_log('MantisMcp: expired upload cleanup failed.'); }
-        $protocol = new Protocol(new Tools($this->enableWrites), $execute);
-        $reply = $protocol->handle($message);
+        $skills = new SkillCatalog();
+        $protocol = new Protocol(new Tools($this->enableWrites), $execute, $skills);
+        $reply = $modern ? ModernProtocol::handle($request, $message, $protocol, $skills)
+            : $protocol->handle($message);
         if ($reply === null) {
             return self::noStore($response->withStatus(202));
         }
         $status = isset($reply['error'])
-            && in_array($reply['error']['code'], array(-32700, -32600), true) ? 400 : 200;
+            && in_array($reply['error']['code'], array(-32700, -32600, -32020, -32022), true) ? 400 : 200;
         return self::noStore($response->withJson($reply, $status));
     }
 

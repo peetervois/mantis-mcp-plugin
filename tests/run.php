@@ -340,6 +340,7 @@ require __DIR__ . '/attachment-policy.php';
 require __DIR__ . '/upload-sessions.php';
 require __DIR__ . '/disclosure.php';
 require __DIR__ . '/skill-catalog.php';
+require __DIR__ . '/modern-skills.php';
 
 reset_upload_staging();
 echo "\n" . $passed . " passed; " . $failed . " failed.\n";
