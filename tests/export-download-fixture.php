@@ -7,10 +7,10 @@
 
 require __DIR__ . '/bootstrap.php';
 reset_state();
-$bytes = file_get_contents(dirname(__DIR__) . '/chatgpt/tauria-tasks/assets/IconLDC-bt3.png');
+$bytes = file_get_contents(__DIR__ . '/fixtures/attachment.png');
 $GLOBALS['test_mantis']['attachments'][219]['bytes'] = $bytes;
 $GLOBALS['test_mantis']['attachments'][219]['filesize'] = strlen($bytes);
-$GLOBALS['test_mantis']['attachments'][219]['filename'] = 'IconLDC-bt3.png';
+$GLOBALS['test_mantis']['attachments'][219]['filename'] = 'attachment.png';
 $GLOBALS['test_mantis']['attachments'][219]['file_type'] = 'image/png';
 $chunks = array();
 $offset = 0;

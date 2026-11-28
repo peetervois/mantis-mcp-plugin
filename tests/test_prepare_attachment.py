@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("prepare_attachment", ROOT / "scripts/prepare-attachment.py")
 PREPARE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(PREPARE)
-ICON = ROOT / "chatgpt/tauria-tasks/assets/IconLDC-bt3.png"
+SAMPLE_PNG = ROOT / "tests/fixtures/attachment.png"
 
 
 class PrepareAttachmentTests(unittest.TestCase):
@@ -34,13 +34,13 @@ class PrepareAttachmentTests(unittest.TestCase):
 
     def test_chunk_payloads_are_bounded_exact_and_resumable_at_any_valid_offset(self):
         upload_id = "a" * 64
-        result = PREPARE.chunk(ICON, upload_id, offset=13, length=1024)
-        self.assertEqual(base64.b64decode(result["content_base64"]), ICON.read_bytes()[13:1037])
-        self.assertEqual(result["sha256"], hashlib.sha256(ICON.read_bytes()[13:1037]).hexdigest())
+        result = PREPARE.chunk(SAMPLE_PNG, upload_id, offset=13, length=1024)
+        self.assertEqual(base64.b64decode(result["content_base64"]), SAMPLE_PNG.read_bytes()[13:1037])
+        self.assertEqual(result["sha256"], hashlib.sha256(SAMPLE_PNG.read_bytes()[13:1037]).hexdigest())
         for args in ((None, 0, 10), ("../bad", 0, 10), (upload_id, -1, 10), (upload_id, 0, 262145),
-                     (upload_id, ICON.stat().st_size, 10)):
+                     (upload_id, SAMPLE_PNG.stat().st_size, 10)):
             with self.subTest(args=args), self.assertRaises(ValueError):
-                PREPARE.chunk(ICON, args[0], args[1], args[2])
+                PREPARE.chunk(SAMPLE_PNG, args[0], args[1], args[2])
 
     @unittest.skipUnless(os.environ.get("MANTISBT_SOURCE"), "Set MANTISBT_SOURCE for streaming PHP contract")
     def test_chunk_helper_streams_a_real_file_through_native_mcp_and_exact_download(self):
@@ -83,20 +83,20 @@ class PrepareAttachmentTests(unittest.TestCase):
                     stream.close()
 
     def test_original_png_and_hash_are_preserved(self):
-        result = PREPARE.prepare(ICON, 123)
+        result = PREPARE.prepare(SAMPLE_PNG, 123)
         self.assertEqual(result["issue_id"], 123)
-        self.assertEqual(result["filename"], ICON.name)
+        self.assertEqual(result["filename"], SAMPLE_PNG.name)
         self.assertEqual(result["mime_type"], "image/png")
-        self.assertEqual(base64.b64decode(result["content_base64"]), ICON.read_bytes())
-        self.assertEqual(result["sha256"], hashlib.sha256(ICON.read_bytes()).hexdigest())
+        self.assertEqual(base64.b64decode(result["content_base64"]), SAMPLE_PNG.read_bytes())
+        self.assertEqual(result["sha256"], hashlib.sha256(SAMPLE_PNG.read_bytes()).hexdigest())
 
     def test_existing_note_target_is_explicit_and_positive(self):
-        result = PREPARE.prepare(ICON, 123, note_id=456)
+        result = PREPARE.prepare(SAMPLE_PNG, 123, note_id=456)
         self.assertEqual(result["note_id"], 456)
-        self.assertEqual(base64.b64decode(result["content_base64"]), ICON.read_bytes())
+        self.assertEqual(base64.b64decode(result["content_base64"]), SAMPLE_PNG.read_bytes())
         for value in (0, -1, True, "456"):
             with self.subTest(value=value), self.assertRaises(ValueError):
-                PREPARE.prepare(ICON, 123, note_id=value)
+                PREPARE.prepare(SAMPLE_PNG, 123, note_id=value)
 
     def test_unicode_filename_and_all_binary_values(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -122,12 +122,12 @@ class PrepareAttachmentTests(unittest.TestCase):
         for kwargs in (dict(issue_id=0), dict(issue_id=True), dict(issue_id=123, mime_type="image/png\nBad"),
                        dict(issue_id=123, max_bytes=0), dict(issue_id=123, max_bytes=True)):
             with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
-                PREPARE.prepare(ICON, **kwargs)
+                PREPARE.prepare(SAMPLE_PNG, **kwargs)
 
     def test_private_output_refuses_overwrite(self):
         with tempfile.TemporaryDirectory() as folder:
             target = Path(folder) / "upload.json"
-            payload = PREPARE.prepare(ICON, 123)
+            payload = PREPARE.prepare(SAMPLE_PNG, 123)
             PREPARE.save(payload, target)
             self.assertEqual(json.loads(target.read_text()), payload)
             self.assertEqual(target.stat().st_mode & 0o777, 0o600)
@@ -140,11 +140,11 @@ class PrepareAttachmentTests(unittest.TestCase):
             completed = subprocess.run(
                 [os.environ.get("PHP_BINARY", "php"), "-d", "sys_temp_dir=" + folder,
                  str(ROOT / "tests/import-upload-fixture.php")],
-                input=json.dumps(PREPARE.prepare(ICON, 94)), text=True, capture_output=True, check=True,
+                input=json.dumps(PREPARE.prepare(SAMPLE_PNG, 94)), text=True, capture_output=True, check=True,
             )
         receipt = json.loads(completed.stdout)
-        self.assertEqual(receipt["sha256"], hashlib.sha256(ICON.read_bytes()).hexdigest())
-        self.assertEqual(receipt["size"], ICON.stat().st_size)
+        self.assertEqual(receipt["sha256"], hashlib.sha256(SAMPLE_PNG.read_bytes()).hexdigest())
+        self.assertEqual(receipt["size"], SAMPLE_PNG.stat().st_size)
         self.assertEqual(receipt["mime_type"], "image/png")
 
     @unittest.skipUnless(os.environ.get("MANTISBT_SOURCE"), "Set MANTISBT_SOURCE for PHP file round trips")

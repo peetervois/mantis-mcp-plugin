@@ -5,7 +5,7 @@ available with write tools disabled. Every call uses the existing MCP
 connection's personal MantisBT token and rechecks issue, attachment and note
 permissions. No browser session or additional credential is needed.
 
-## Download through Tauria Tasks
+## Download through an MCP client
 
 1. Read the issue with `mantis_get_issue` and locate the attachment id in the
    issue's attachments or a note's attachments. Supply both the issue id and
@@ -97,7 +97,7 @@ to every resumed request. No cross-request file or account cache is used.
 
 Replace the installed `plugins/MantisMcp` directory with the current package and
 follow the [installation update steps](INSTALL.md). Discover the tools through
-the existing Tauria Tasks connection and confirm
+your MCP connection and confirm
 `mantis_download_attachment` appears. Keep the working API-key remote connection.
 
 Then request an image attachment from an accessible test issue in a fresh Work

@@ -1,5 +1,7 @@
 /vendor/
 /dist/
+# Local client packages contain deployment-specific connection settings.
+/chatgpt/
 /.phpunit.cache/
 .env
 .env.*

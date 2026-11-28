@@ -108,7 +108,7 @@ function reset_state() {
         $GLOBALS['test_mantis']['attachments'][$file[0]] = array(
             'id' => $file[0], 'issue_id' => $file[1], 'bugnote_id' => $file[2],
             'note_readers' => $file[3], 'user_id' => $file[1] === 95 ? 2 : 1,
-            'filename' => 'LOGO_TAURIA_OÜ.jpg', 'file_type' => 'image/jpeg; charset=binary',
+            'filename' => 'Sample_Ü.jpg', 'file_type' => 'image/jpeg; charset=binary',
             'filesize' => strlen($bytes), 'bytes' => $bytes,
         );
         if ($file[2] > 0) {
@@ -161,7 +161,7 @@ function mci_has_readonly_access() {
 function config_get_global($name, $default = null) {
     if ($name === 'core_path') { return getenv('MANTISBT_SOURCE') . '/core/'; }
     return $name === 'path' ? (isset($GLOBALS['test_mantis_session_url'])
-        ? $GLOBALS['test_mantis_session_url'] : 'https://central.tauria.ee/mantis/') : $default;
+        ? $GLOBALS['test_mantis_session_url'] : 'https://mantis.example.org/mantis/') : $default;
 }
 function config_get($name, $default = null, $user = null, $project = null) {
     $state = &$GLOBALS['test_mantis'];

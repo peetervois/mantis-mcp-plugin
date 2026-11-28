@@ -6,11 +6,8 @@ Node.js, a separate MCP process, Composer on the server, or a proxy port.
 ## 1. Install the plugin directory
 
 Copy the repository's `MantisMcp` directory into the MantisBT `plugins/` directory.
-For an installation at `/var/www/html/mantis`, the entry point must be:
-
-```text
-/var/www/html/mantis/plugins/MantisMcp/MantisMcp.php
-```
+The installed entry point is `plugins/MantisMcp/MantisMcp.php` relative to the
+MantisBT root.
 
 Alternatively, extract `MantisMcp-0.7.1.zip` into `plugins/`. Build the package on
 a development machine using `python3 scripts/package.py`, or download it from
@@ -33,16 +30,17 @@ install **Mantis MCP**.
 
 ## 2. Connect to the MCP endpoint
 
-For the target installation, the endpoint after installation is:
+Use the public base URL of your own MantisBT installation. For a site under
+`/mantis`, the endpoint looks like this.
 
 ```text
-https://central.tauria.ee/mantis/api/rest/plugins/MantisMcp/mcp
+https://mantis.example.org/mantis/api/rest/plugins/MantisMcp/mcp
 ```
 
-If URL rewriting is unavailable:
+If URL rewriting is unavailable, include the REST front controller in the path.
 
 ```text
-https://central.tauria.ee/mantis/api/rest/index.php/plugins/MantisMcp/mcp
+https://mantis.example.org/mantis/api/rest/index.php/plugins/MantisMcp/mcp
 ```
 
 Each user generates a personal token in **My Account → API Tokens**, then supplies
@@ -83,15 +81,6 @@ If authorization headers are stripped by Apache/FastCGI, restore forwarding in
 the same configuration used by the existing REST API. The MCP endpoint follows
 the same route and middleware, so a working authenticated REST endpoint is the
 appropriate reference.
-
-## Earlier standalone-server configurations
-
-This plugin uses a path beneath `/mantis/api/rest/`. An earlier `/mantis-mcp`
-`ProxyPass` mapping and a separate `mantis-mcp` systemd service are not part of
-this implementation. They do not need to be running to use this PHP plugin.
-
-The existing `Alias /mantis /var/www/html/mantis` and its `Directory` configuration
-serve the plugin's REST endpoint as well.
 
 ## Updating from 0.4.0
 

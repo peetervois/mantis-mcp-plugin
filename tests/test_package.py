@@ -1,8 +1,10 @@
 """Check installation artifact layout, hidden protection file and revision timestamps."""
 import importlib.util
 from pathlib import Path
+import re
 import tempfile
 import unittest
+from urllib.parse import urlsplit
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -12,6 +14,29 @@ SPEC.loader.exec_module(PACKAGE)
 
 
 class PackageTests(unittest.TestCase):
+    def test_packaged_mcp_endpoint_examples_use_documentation_hosts(self):
+        example_domains = ("example.com", "example.net", "example.org", "example", "test", "invalid", "localhost")
+        with tempfile.TemporaryDirectory() as directory:
+            output = PACKAGE.build(ROOT, Path(directory))
+            with zipfile.ZipFile(output) as archive:
+                for name in archive.namelist():
+                    if not name.endswith(".md"):
+                        continue
+                    document = archive.read(name).decode("utf-8")
+                    for url in re.findall(r"""https?://[^\s`<>"'()]+""", document):
+                        if "/plugins/MantisMcp/mcp" not in url:
+                            continue
+                        address = urlsplit(url.rstrip(".,;]"))
+                        if not address.path.rstrip("/").endswith("/plugins/MantisMcp/mcp"):
+                            continue
+                        with self.subTest(document=name):
+                            host = (address.hostname or "").rstrip(".")
+                            is_example = any(host == domain or host.endswith("." + domain) for domain in example_domains)
+                            self.assertTrue(is_example or host in ("127.0.0.1", "::1"), "Use an example host for MCP URLs")
+                            self.assertTrue(address.username is None and address.password is None
+                                            and not address.query and not address.fragment,
+                                            "MCP examples must omit credentials, query strings and fragments")
+
     def test_zip_and_artifact_tree_have_identical_installable_bytes(self):
         with tempfile.TemporaryDirectory() as directory:
             output = PACKAGE.build(ROOT, Path(directory), epoch=1795644000)

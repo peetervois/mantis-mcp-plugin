@@ -2,8 +2,8 @@
 /** SPDX-License-Identifier: BSD-3-Clause */
 
 function upload_arguments($overrides = array()) {
-    $bytes = file_get_contents(dirname(__DIR__) . '/chatgpt/tauria-tasks/assets/IconLDC-bt3.png');
-    return (object) ($overrides + array('issue_id' => 94, 'filename' => 'IconLDC-bt3.png',
+    $bytes = file_get_contents(__DIR__ . '/fixtures/attachment.png');
+    return (object) ($overrides + array('issue_id' => 94, 'filename' => 'attachment.png',
         'mime_type' => 'image/png', 'content_base64' => base64_encode($bytes),
         'sha256' => hash('sha256', $bytes)));
 }
@@ -38,9 +38,9 @@ test_case('uploads the original PNG through the real native command and file_add
     same(94, $file->issue_id);
     same(0, $file->note_id);
     same(1, $file->reporter_id);
-    same('IconLDC-bt3.png', $file->filename);
+    same('attachment.png', $file->filename);
     same('image/png', $file->mime_type);
-    same(9200, $file->size);
+    same(filesize(__DIR__ . '/fixtures/attachment.png'), $file->size);
     same(upload_arguments()->sha256, $file->sha256);
     same(base64_decode(upload_arguments()->content_base64), $GLOBALS['test_mantis']['attachments'][301]['content']);
     check(strpos(json_encode($result), 'content_base64') === false);
@@ -186,8 +186,8 @@ test_case('returns native duplicate filename renaming and never claims uploads a
     $GLOBALS['test_mantis']['writes'] = true;
     $first = decoded(upload_call())->result->structuredContent;
     $second = decoded(upload_call())->result->structuredContent;
-    same('IconLDC-bt3.png', $first->filename);
-    same('IconLDC-bt3-2.png', $second->filename);
+    same('attachment.png', $first->filename);
+    same('attachment-2.png', $second->filename);
     check($first->attachment_id !== $second->attachment_id);
     same($first->sha256, $second->sha256);
 });

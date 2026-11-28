@@ -42,7 +42,7 @@ test_case('reconstructs a binary file from bounded chunks without base64 in text
         $result = decoded($response)->result;
         same(false, $result->isError);
         $chunk = $result->structuredContent;
-        same('LOGO_TAURIA_OÜ.jpg', $chunk->filename);
+        same('Sample_Ü.jpg', $chunk->filename);
         same('image/jpeg', $chunk->mime_type);
         same(1302, $chunk->note_id);
         same(strlen($original), $chunk->size);
@@ -66,7 +66,7 @@ test_case('reconstructs a binary file from bounded chunks without base64 in text
 });
 
 test_case('downloads the exact PNG fixture with write tools disabled', function() {
-    $bytes = file_get_contents(dirname(__DIR__) . '/chatgpt/tauria-tasks/assets/IconLDC-bt3.png');
+    $bytes = file_get_contents(__DIR__ . '/fixtures/attachment.png');
     set_attachment_bytes($bytes);
     $GLOBALS['test_mantis']['attachments'][219]['file_type'] = 'image/png';
     $chunk = decoded(download_call())->result->structuredContent;
@@ -148,7 +148,7 @@ test_case('pins resumed downloads to one content hash and rejects changed bytes'
 });
 
 test_case('does not return partial success for invalid native file responses', function() {
-    $file = array('id' => 219, 'filename' => 'LOGO_TAURIA_OÜ.jpg',
+    $file = array('id' => 219, 'filename' => 'Sample_Ü.jpg',
         'size' => $GLOBALS['test_mantis']['attachments'][219]['filesize'],
         'content' => base64_encode($GLOBALS['test_mantis']['attachments'][219]['bytes']));
     foreach (array(array('files' => array()), array('files' => array($file, $file)),
@@ -167,7 +167,7 @@ test_case('rejects encoded content exceeding the cap despite small stored metada
     $GLOBALS['test_mantis']['max_download_bytes'] = 1024;
     set_attachment_bytes('small');
     $GLOBALS['test_mantis']['file_response_override'] = array('files' => array(array(
-        'id' => 219, 'filename' => 'LOGO_TAURIA_OÜ.jpg', 'size' => 5,
+        'id' => 219, 'filename' => 'Sample_Ü.jpg', 'size' => 5,
         'content' => base64_encode(str_repeat('x', 2048)),
     )));
     $result = decoded(download_call())->result;

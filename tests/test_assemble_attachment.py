@@ -71,8 +71,8 @@ class AssembleAttachmentTests(unittest.TestCase):
         self.assertGreater(len(chunks), 1)
         with tempfile.TemporaryDirectory() as directory:
             target = ASSEMBLER.save(chunks, directory)
-            self.assertEqual(target.name, "IconLDC-bt3.png")
-            self.assertEqual(target.read_bytes(), (ROOT / "chatgpt/tauria-tasks/assets/IconLDC-bt3.png").read_bytes())
+            self.assertEqual(target.name, "attachment.png")
+            self.assertEqual(target.read_bytes(), (ROOT / "tests/fixtures/attachment.png").read_bytes())
 
     def test_binary_fidelity_and_unicode_filename(self):
         data = bytes(range(256)) * 2000
@@ -81,9 +81,9 @@ class AssembleAttachmentTests(unittest.TestCase):
         self.assertEqual(actual, data)
 
     def test_original_png_is_saved_without_modification(self):
-        original = (ROOT / "chatgpt/tauria-tasks/assets/IconLDC-bt3.png").read_bytes()
+        original = (ROOT / "tests/fixtures/attachment.png").read_bytes()
         with tempfile.TemporaryDirectory() as directory:
-            target = ASSEMBLER.save(chunks_for(original, "IconLDC-bt3.png"), directory)
+            target = ASSEMBLER.save(chunks_for(original, "attachment.png"), directory)
             self.assertEqual(target.read_bytes(), original)
 
     def test_refuses_missing_duplicated_or_reordered_chunks(self):
