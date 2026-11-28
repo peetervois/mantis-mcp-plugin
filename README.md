@@ -43,7 +43,7 @@ guide is omitted from the catalog. Optional directory enumeration is not adverti
 | --- | --- |
 | `mantis-upload-attachments` | Upload an archive in chunks or attach the original file to a new or existing note. |
 | `mantis-download-attachments` | Inspect the screenshot on an issue or retrieve a verified file from a note. |
-| `mantis-find-project-resources` | Read a project's status and find the wiki pages or Git repositories listed for an issue's project. |
+| `mantis-find-project-resources` | Find project status or resource links, or map the procedures behind those links before starting work. |
 | `mantis-manage-issues` | Find my assigned work, add a note or move an issue to a permitted status. |
 | `mantis-write-standalone-issues` | Turn this conversation or note into an issue a colleague can take over, with a link to its origin. |
 | `mantis-resume-assigned-work` | Pick up the next assignment that can proceed, using the latest notes and agreed dates. |
@@ -239,7 +239,7 @@ verify client payload preparation and a byte-for-byte upload/download contract.
 They do **not** replace an installation test against a real MantisBT database.
 Production deployment and end-to-end acceptance remain separate from the harness.
 
-The package is written to `dist/MantisMcp-0.8.1.zip`. GitHub Actions uploads the
+The package is written to `dist/MantisMcp-0.8.2.zip`. GitHub Actions uploads the
 matching `dist/install/` tree, so its downloaded artifact is directly installable
 and contains the `MantisMcp/` folder rather than another ZIP. Revision-based file
 timestamps replace the previous fixed timestamps; restart the PHP handler after

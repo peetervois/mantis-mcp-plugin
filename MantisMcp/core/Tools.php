@@ -26,7 +26,9 @@ final class Tools {
                 array(), array()),
             self::tool('mantis_list_projects', 'List only projects accessible to the current account.',
                 array(), array()),
-            self::tool('mantis_get_project', 'Read project details, status, description, categories and versions. Use ai_skills for wiki and repository lookups.',
+            self::tool('mantis_get_project',
+                'Read project details, status, description, categories and versions. For work in a new project context, '
+                . 'use ai_skills with mantis-find-project-resources to map its references and discover local procedures.',
                 array('project_id' => $id), array('project_id')),
             self::tool('mantis_get_issue_options',
                 'Get project-specific status, priority, severity, resolution and view-state enum ids.',
@@ -42,7 +44,8 @@ final class Tools {
                     'select' => $select,
                 ), array()),
             self::tool('mantis_get_issue',
-                'Read an accessible issue and its permitted notes. Use ai_skills to find observations in completed work that still need a decision.',
+                'Read an accessible issue and its permitted notes. Before acting, use ai_skills with mantis-find-project-resources '
+                . 'if this conversation has not mapped the project yet. Use ai_skills also to review completed work for follow-ups.',
                 array('issue_id' => $id, 'select' => $select), array('issue_id')),
             self::tool('mantis_get_attachment_policy',
                 'Use ai_skills for upload and resume instructions. Discover upload filename-extension policy and size limits for an accessible issue and its project. '
@@ -68,7 +71,7 @@ final class Tools {
                 array('issue_id' => $id), array('issue_id')),
             self::tool('ai_skills',
                 'Find guides for drafting issues, resuming assignments, reviewing completed work, status changes, '
-                . 'relationships, screenshots, file transfers and project wiki or repository links. '
+                . 'relationships, screenshots, file transfers and guidance linked from project descriptions. '
                 . 'Omit all arguments to list currently installed guides. '
                 . 'Select a returned skill to read its instructions and supporting file names. '
                 . 'Use file to retrieve a listed file. Local script execution requires separate user approval.',

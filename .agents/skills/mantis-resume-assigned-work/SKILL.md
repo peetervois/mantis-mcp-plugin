@@ -10,9 +10,11 @@ description: Pick up the next assigned MantisBT task or resume one after a hando
    `mantis_list_issues` returns its unresolved assignments. For a different known account or a
    handover that includes resolved work, use `filter_id: "any"` within scope and match
    `handler.id`. Follow pages for the requested scope.
-2. Read each plausible candidate with `mantis_get_issue`. Compare the agreed outcome in its
-   description with the visible notes in time order. Find the last completed action, the evidence
-   for it, and the outstanding promise, decision or dependency. Check `mantis_get_relationships`
+2. For each project you will work in, reuse its guidance map or build it with
+   `mantis-find-project-resources`. Read each plausible candidate with `mantis_get_issue`.
+   Compare the agreed outcome in its description with the visible notes in time order.
+   Find the last completed action, its evidence and the outstanding promise, decision or
+   dependency. Check `mantis_get_relationships`
    and the linked issue when its result determines what can happen next.
 3. Follow an explicit order or commitment first. Otherwise choose an actionable assignment using
    its recorded priority and any agreed dates. If one item is waiting on someone else, name

@@ -102,3 +102,18 @@ test_case('issue tools point clients to the workflow guide catalog', function() 
         check(strpos($tools[$name]->description, 'ai_skills') !== false, $name . ' should point to ai_skills');
     }
 });
+
+test_case('clients can discover the project guide when starting an issue in a fresh conversation', function() {
+    $guide = 'mantis-find-project-resources';
+    $legacy = decoded(send_request(rpc('initialize', (object) array(
+        'protocolVersion' => '2025-06-18', 'capabilities' => new stdClass(),
+        'clientInfo' => (object) array('name' => 'test', 'version' => '1')))))->result;
+    $modern = decoded(modern_request('server/discover'))->result;
+    foreach (array($legacy, $modern) as $discovery) {
+        check(strpos($discovery->instructions, $guide) !== false, 'Discovery should name the project guide');
+    }
+    $tools = array_column(decoded(send_request(rpc('tools/list')))->result->tools, null, 'name');
+    foreach (array('mantis_get_issue', 'mantis_get_project') as $name) {
+        check(strpos($tools[$name]->description, $guide) !== false, $name . ' should name the project guide');
+    }
+});
