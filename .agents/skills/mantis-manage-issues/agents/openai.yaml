@@ -1,0 +1,4 @@
+interface:
+  display_name: "Work with MantisBT issues"
+  short_description: "Find assigned work and update issues using project rules"
+  default_prompt: "Use $mantis-manage-issues to find my assigned issues in this project."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Link MantisBT issues"
+  short_description: "Read and change directional links between issues"
+  default_prompt: "Use $mantis-link-issues to find which issue is the parent of this one."

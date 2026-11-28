@@ -1,0 +1,4 @@
+interface:
+  display_name: "Inspect MantisBT attachments"
+  short_description: "Download verified files and inspect issue screenshots"
+  default_prompt: "Use $mantis-download-attachments to inspect the screenshot attached to this issue."

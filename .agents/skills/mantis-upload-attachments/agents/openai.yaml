@@ -1,0 +1,4 @@
+interface:
+  display_name: "Upload MantisBT attachments"
+  short_description: "Attach original files to issues and notes"
+  default_prompt: "Use $mantis-upload-attachments to upload my file to the specified issue and verify the receipt."
