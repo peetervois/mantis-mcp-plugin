@@ -23,10 +23,17 @@ def build(root, output_dir, epoch=None):
         raise SystemExit("Cannot read plugin version.")
     output = output_dir / f"MantisMcp-{match.group(1)}.zip"
     output_dir.mkdir(parents=True, exist_ok=True)
+    yaml = source / "lib" / "yaml"
     entries = {
         f"MantisMcp/{path.relative_to(source).as_posix()}": path
-        for path in source.rglob("*") if path.is_file() and path.relative_to(source).parts[0] != "skills"
+        for path in source.rglob("*")
+        if path.is_file() and path.relative_to(source).parts[0] != "skills" and yaml not in path.parents
     }
+    # The YAML subrepo also contains Symfony's tests, CLI and repository metadata.
+    yaml_runtime = [yaml / "LICENSE"]
+    for directory in (yaml, yaml / "Exception", yaml / "Tag"):
+        yaml_runtime.extend(directory.glob("*.php"))
+    entries.update({f"MantisMcp/lib/yaml/{path.relative_to(yaml).as_posix()}": path for path in yaml_runtime})
     skills = root / ".agents" / "skills"
     if skills.is_symlink():
         raise ValueError("Refusing to package a skills directory symlink.")

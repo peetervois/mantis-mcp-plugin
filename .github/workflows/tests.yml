@@ -33,7 +33,8 @@ jobs:
       - name: Fetch the supported MantisBT source
         run: git clone --depth 1 --branch "release-${{ matrix.mantis }}" https://github.com/mantisbt/mantisbt.git "$RUNNER_TEMP/mantisbt"
       - name: Lint PHP
-        run: git ls-files -z '*.php' | xargs -0 -n1 php -l
+        # Symfony's upstream tests include enum fixtures for PHP 8.1 and later.
+        run: git ls-files -z '*.php' ':(exclude)MantisMcp/lib/yaml/Tests/**' | xargs -0 -n1 php -l
       - name: Test MCP with the native authentication middleware
         env:
           MANTISBT_SOURCE: ${{ runner.temp }}/mantisbt

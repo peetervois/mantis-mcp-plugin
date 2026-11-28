@@ -6,6 +6,7 @@
 [subrepo]
 	remote = https://github.com/symfony/yaml.git
 	branch = 5.4
-	commit = 
+	commit = 73f95622dbbab664af9db510424f267807bd1080
 	method = merge
 	cmdver = 0.4.9
+	parent = 5bcc54d9e9904f1a3cbfed446507e953b31f962f

@@ -15,6 +15,25 @@ SPEC.loader.exec_module(PACKAGE)
 
 
 class PackageTests(unittest.TestCase):
+    def test_yaml_subrepo_ships_only_the_isolated_runtime_and_license(self):
+        prefix = "MantisMcp/lib/yaml/"
+        runtime = {
+            "Dumper.php", "Escaper.php", "Inline.php", "Parser.php", "ParserState.php", "Unescaper.php",
+            "Yaml.php", "Exception/DumpException.php", "Exception/ExceptionInterface.php",
+            "Exception/ParseException.php", "Exception/RuntimeException.php", "Tag/TaggedValue.php",
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            with zipfile.ZipFile(PACKAGE.build(ROOT, Path(directory))) as archive:
+                shipped = {name[len(prefix):] for name in archive.namelist() if name.startswith(prefix)}
+                self.assertEqual(shipped, runtime | {"LICENSE"})
+                self.assertEqual(archive.read(prefix + "LICENSE"), (ROOT / prefix / "LICENSE").read_bytes())
+                for name in sorted(runtime):
+                    with self.subTest(file=name):
+                        code = archive.read(prefix + name)
+                        namespace = "\\".join(["MantisMcp", "Vendor", "Yaml", *Path(name).parts[:-1]])
+                        self.assertIn(f"namespace {namespace};".encode(), code)
+                        self.assertNotIn(rb"Symfony\Component\Yaml", code)
+
     def test_packaged_core_classes_use_the_plugin_namespace(self):
         with tempfile.TemporaryDirectory() as directory:
             output = PACKAGE.build(ROOT, Path(directory))
