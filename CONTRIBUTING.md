@@ -1,23 +1,29 @@
-# Updating the YAML parser
+# Updating the bundled Symfony dependencies
 
-`MantisMcp/lib/yaml` tracks the `5.4` branch of Symfony YAML using
-`git subrepo`. The initial import matches tag `v5.4.57`. The exact upstream
-revision is recorded in `MantisMcp/lib/yaml/.gitrepo`. A normal Git clone
-already contains the parser.
+A normal Git clone contains both dependencies. Each directory has a
+`.gitrepo` file that records the upstream URL, branch and imported commit.
 
-To update the dependency, run these commands from a clean checkout with
-`git subrepo` installed:
+| Directory | Upstream branch | Initial release |
+| --- | --- | --- |
+| `MantisMcp/lib/yaml` | `5.4` | `v5.4.57` |
+| `MantisMcp/lib/deprecation-contracts` | `2.5` | `v2.5.4` |
+
+Run `git subrepo status` in a clean checkout to inspect both dependencies.
+Run the command for the dependency you want to update.
 
 ```sh
-git subrepo status MantisMcp/lib/yaml
 git subrepo pull MantisMcp/lib/yaml
+git subrepo pull MantisMcp/lib/deprecation-contracts
 ```
 
-The plugin uses the private namespace `MantisMcp\Vendor\Yaml` for runtime
-classes. Review new classes and imports after a pull, including those needed by
-`SkillCatalog::loadYaml()`, and update the revision in `MantisMcp/lib/README.md`.
-The package includes the runtime classes and their MIT license. Run the package
-check and the plugin tests before merging the update.
+The plugin uses the private namespace `MantisMcp\Vendor\Yaml` for the YAML
+runtime. After a YAML update, review new classes and imports, including those
+needed by `SkillCatalog::loadYaml()`. Deprecation Contracts supplies the global
+`trigger_deprecation()` function. The release ZIP includes its upstream
+`function.php` and MIT license.
+
+Update the relevant version and commit in `MantisMcp/lib/README.md`, then run
+the package check and plugin tests.
 
 ```sh
 python3 -m unittest discover -s tests -p 'test_package.py'

@@ -34,6 +34,15 @@ class PackageTests(unittest.TestCase):
                         self.assertIn(f"namespace {namespace};".encode(), code)
                         self.assertNotIn(rb"Symfony\Component\Yaml", code)
 
+    def test_deprecation_contracts_subrepo_ships_the_runtime_function_and_license(self):
+        prefix = "MantisMcp/lib/deprecation-contracts/"
+        with tempfile.TemporaryDirectory() as directory:
+            with zipfile.ZipFile(PACKAGE.build(ROOT, Path(directory))) as archive:
+                shipped = {name[len(prefix):] for name in archive.namelist() if name.startswith(prefix)}
+                self.assertEqual(shipped, {"function.php", "LICENSE"})
+                for name in shipped:
+                    self.assertEqual(archive.read(prefix + name), (ROOT / prefix / name).read_bytes())
+
     def test_packaged_core_classes_use_the_plugin_namespace(self):
         with tempfile.TemporaryDirectory() as directory:
             output = PACKAGE.build(ROOT, Path(directory))

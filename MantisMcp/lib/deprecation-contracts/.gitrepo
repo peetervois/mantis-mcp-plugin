@@ -6,6 +6,7 @@
 [subrepo]
 	remote = https://github.com/symfony/deprecation-contracts.git
 	branch = 2.5
-	commit = 
+	commit = 605389f2a7e5625f273b53960dc46aeaf9c62918
 	method = merge
 	cmdver = 0.4.9
+	parent = a134d77fbdcc1abd3b319d3e60b5abf84e6db048
